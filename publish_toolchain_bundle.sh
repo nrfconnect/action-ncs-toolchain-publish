@@ -74,11 +74,11 @@ python3 "$ACTION_ROOT/nrfutil_toolchain_index.py" --schema-version 3 update \
 	--timestamp "$(date +%s)"
 
 echo "Uploading ${NAME}..."
-curl -fsS -u "${CI_FILES_NORDICSEMI_USER}:${CI_FILES_NORDICSEMI_TOKEN}" \
-	-T "$BUNDLE" "${STORAGE_URL}${NAME}"
+#curl -fsS -u "${CI_FILES_NORDICSEMI_USER}:${CI_FILES_NORDICSEMI_TOKEN}" \
+#	-T "$BUNDLE" "${STORAGE_URL}${NAME}"
 
 echo "Uploading ${INDEX_NAME}..."
-curl -fsS -u "${CI_FILES_NORDICSEMI_USER}:${CI_FILES_NORDICSEMI_TOKEN}" \
-	-T "$INDEX_NAME" "$INDEX_URL"
+#curl -fsS -u "${CI_FILES_NORDICSEMI_USER}:${CI_FILES_NORDICSEMI_TOKEN}" \
+#	-T "$INDEX_NAME" "$INDEX_URL"
 
 echo "Published ${NAME} (index key ${bundle_id})."
