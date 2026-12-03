@@ -1,0 +1,52 @@
+name: 'NCS toolchain publish'
+description: >-
+  Publish NCS toolchain bundle tarballs to Artifactory and update
+  index-*.json files for nrfutil sdk-manager.
+
+inputs:
+  bundles-path:
+    description: >-
+      Path to the directory containing ncs-toolchain-*.tar.gz files
+      (relative to the repository workspace root unless bundles-path is absolute).
+    required: true
+  upload-index-artifact:
+    description: >-
+      Upload index-*.json and backup_index-*.json as a workflow artifact after publish.
+    required: false
+    default: 'true'
+  index-artifact-name:
+    description: Name of the workflow artifact for published index files.
+    required: false
+    default: ncs-toolchain-index
+
+runs:
+  using: composite
+  steps:
+    - name: Install Python dependencies
+      shell: bash
+      run: python3 -m pip install jsonschema
+
+    - name: Publish toolchain bundles
+      shell: bash
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        bundles_dir="${{ inputs.bundles-path }}"
+        bundles=("$bundles_dir"/*.tar.gz)
+        if [ ${#bundles[@]} -eq 0 ]; then
+          echo "No toolchain bundles found in ${bundles_dir}"
+          exit 0
+        fi
+        for bundle in "${bundles[@]}"; do
+          "${{ github.action_path }}/publish_toolchain_bundle.sh" "$bundle"
+        done
+
+    - name: Archive index files
+      if: inputs.upload-index-artifact == 'true'
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: ${{ inputs.index-artifact-name }}
+        path: |
+          index-*.json
+          backup_index-*.json
+        if-no-files-found: ignore
