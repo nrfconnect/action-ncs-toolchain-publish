@@ -57,10 +57,6 @@ http_code="$(
 )"
 case "$http_code" in
 200) ;;
-404)
-    echo "No existing ${INDEX_NAME} at ${INDEX_URL}; starting from empty index."
-    echo '[]' >"$INDEX_NAME"
-    ;;
 *)
     echo "Failed to download index ${INDEX_URL} (HTTP ${http_code})." >&2
     exit 1
